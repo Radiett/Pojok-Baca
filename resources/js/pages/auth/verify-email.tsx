@@ -1,46 +1,52 @@
-// Components
-import { Form, Head } from '@inertiajs/react';
-import TextLink from '@/components/text-link';
+import { Head, Link, router } from '@inertiajs/react';
+import { logout } from '@/routes';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { logout } from '@/routes';
-import { send } from '@/routes/verification';
 
 export default function VerifyEmail({ status }: { status?: string }) {
+    const handleResendVerification = () => {
+        router.post('/email/verification-notification');
+    };
+
+    const handleLogout = () => {
+        router.post(logout());
+    };
+
     return (
         <>
             <Head title="Email verification" />
 
-            {status === 'verification-link-sent' && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">
-                    A new verification link has been sent to the email address
-                    you provided during registration.
-                </div>
-            )}
+            <div className="flex min-h-screen items-center justify-center bg-bookshelf px-4">
+                <div className="w-full max-w-md space-y-6 rounded-2xl bg-card p-8 shadow-lg">
+                    <div className="text-center">
+                        <h1 className="font-serif text-2xl font-bold text-foreground">Verifikasi Email</h1>
+                        <p className="mt-2 text-sm text-muted-foreground">
+                            Kami telah mengirim link v  erifikasi ke email kamu.
+                        </p>    
+                    </div>
 
-            <Form {...send.form()} className="space-y-6 text-center">
-                {({ processing }) => (
-                    <>
-                        <Button disabled={processing} variant="secondary">
-                            {processing && <Spinner />}
-                            Resend verification email
+                    {status === 'verification-link-sent' && (
+                        <div className="rounded-xl bg-green-50 p-4 text-center text-sm text-green-600">
+                            Link verifikasi baru telah dikirim ke email kamu.
+                        </div>
+                    )}
+
+                    <div className="space-y-4">
+                        <Button onClick={handleResendVerification} className="w-full">
+                            Kirim Ulang Link Verifikasi
                         </Button>
 
-                        <TextLink
-                            href={logout()}
-                            className="mx-auto block text-sm"
-                        >
-                            Log out
-                        </TextLink>
-                    </>
-                )}
-            </Form>
+                        <Button onClick={handleLogout} variant="secondary" className="w-full">
+                            Keluar
+                        </Button>
+                    </div>
+                </div>
+            </div>
         </>
     );
 }
 
 VerifyEmail.layout = {
-    title: 'Verify email',
-    description:
-        'Please verify your email address by clicking on the link we just emailed to you.',
+    title: 'Verifikasi Email',
+    description: 'Verifikasi alamat email kamu',
 };

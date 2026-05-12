@@ -6,16 +6,21 @@ import AppLayout from '@/layouts/app-layout';
 import AuthLayout from '@/layouts/auth-layout';
 import SettingsLayout from '@/layouts/settings/layout';
 
-const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
+const appName = 'Pojok Baca';
 
 createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
+    resolve: (name) => {
+        const pages = import.meta.glob('./pages/**/*.tsx', { eager: true });
+        const page = pages[`./pages/${name}.tsx`];
+        return page;
+    },
     layout: (name) => {
         switch (true) {
             case name === 'welcome':
                 return null;
             case name.startsWith('auth/'):
-                return AuthLayout;
+                return null; // Auth pages have their own full-page layouts
             case name.startsWith('settings/'):
                 return [AppLayout, SettingsLayout];
             default:
